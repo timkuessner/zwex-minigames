@@ -1,6 +1,6 @@
 use macroquad::prelude::*;
 
-use crate::{color::color, games};
+use crate::{utils::color, games};
 
 pub const BACKGROUND: Color = color!("#251f3d");
 pub const SELECTED: Color = color!("#10674f");

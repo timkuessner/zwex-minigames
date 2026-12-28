@@ -2,8 +2,8 @@ use display_info::DisplayInfo;
 use macroquad::prelude::*;
 
 mod app;
+mod utils;
 mod games;
-mod color;
 
 const GAME_WIDTH: u32 = 320;
 const GAME_HEIGHT: u32 = 240;
@@ -52,6 +52,8 @@ async fn main() {
     let font = load_ttf_font_from_bytes(include_bytes!("../assets/fonts/default.ttf")).unwrap();
 
     set_default_font(font);
+
+    show_mouse(false);
 
     let mut app = app::App::new();
 

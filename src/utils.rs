@@ -1,13 +1,15 @@
-use macroquad::prelude::Color;
+use macroquad::prelude::*;
 
 macro_rules! color {
     ($hex:literal) => {{
-        const VALUE: Color = $crate::color::parse_hex_color($hex);
+        const VALUE: Color = $crate::utils::parse_hex_color($hex);
         VALUE
     }};
 }
 
 pub(crate) use color;
+
+use crate::GAME_WIDTH;
 
 pub(crate) const fn parse_hex_color(hex: &str) -> Color {
     let bytes = hex.as_bytes();
@@ -33,7 +35,6 @@ pub(crate) const fn parse_hex_color(hex: &str) -> Color {
             hex_digit(bytes[3]) * 16 + hex_digit(bytes[4]),
             hex_digit(bytes[5]) * 16 + hex_digit(bytes[6]),
         ),
-
         _ => panic!("Expected #RGB, RGB, #RRGGBB or RRGGBB"),
     };
 
@@ -47,4 +48,15 @@ const fn hex_digit(c: u8) -> u8 {
         b'A'..=b'F' => c - b'A' + 10,
         _ => panic!("Invalid hex digit"),
     }
+}
+
+pub fn draw_centered(text: &str, y: f32, size: u16, color: Color) {
+    draw_centered_at(text, (GAME_WIDTH / 2) as f32, y, size, color);
+}
+
+pub fn draw_centered_at(text: &str, x: f32, y: f32, size: u16, color: Color) {
+    let width = measure_text(text, None, size, 1.0).width;
+    let x = (x - width / 2.0).floor();
+
+    draw_text(text, x, y, size as f32, color);
 }
