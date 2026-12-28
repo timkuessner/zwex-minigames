@@ -36,6 +36,15 @@ async fn main() {
         ..Camera2D::from_display_rect(Rect::new(0.0, 0.0, GAME_WIDTH as f32, GAME_HEIGHT as f32))
     };
 
+    let material = load_material(
+        ShaderSource::Glsl {
+            vertex: include_str!("shaders/shader.vert"),
+            fragment: include_str!("shaders/shader.frag"),
+        },
+        MaterialParams::default(),
+    )
+    .unwrap();
+
     loop {
         set_camera(&camera);
 
@@ -49,17 +58,32 @@ async fn main() {
 
         clear_background(BLACK);
 
+        let scale = f32::min(
+            screen_width() / GAME_WIDTH as f32,
+            screen_height() / GAME_HEIGHT as f32,
+        );
+
+        let width = GAME_WIDTH as f32 * scale;
+        let height = GAME_HEIGHT as f32 * scale;
+
+        let x = (screen_width() - width) / 2.0;
+        let y = (screen_height() - height) / 2.0;
+
+        gl_use_material(&material);
+
         draw_texture_ex(
             &target.texture,
-            0.0,
-            0.0,
+            x,
+            y,
             WHITE,
             DrawTextureParams {
-                dest_size: Some(vec2(screen_width(), screen_height())),
+                dest_size: Some(vec2(width, height)),
                 flip_y: true,
                 ..Default::default()
             },
         );
+
+        gl_use_default_material();
 
         next_frame().await;
     }
