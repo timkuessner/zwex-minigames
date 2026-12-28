@@ -1,6 +1,10 @@
 use display_info::DisplayInfo;
 use macroquad::prelude::*;
 
+mod app;
+mod games;
+mod color;
+
 const GAME_WIDTH: u32 = 320;
 const GAME_HEIGHT: u32 = 240;
 
@@ -38,37 +42,29 @@ async fn main() {
 
     let material = load_material(
         ShaderSource::Glsl {
-            vertex: include_str!("shaders/shader.vert"),
-            fragment: include_str!("shaders/shader.frag"),
+            vertex: include_str!("../assets/shaders/shader.vert"),
+            fragment: include_str!("../assets/shaders/shader.frag"),
         },
         MaterialParams::default(),
     )
     .unwrap();
 
+    let font = load_ttf_font_from_bytes(include_bytes!("../assets/fonts/default.ttf")).unwrap();
+
+    set_default_font(font);
+
+    let mut app = app::App::new();
+
     loop {
+        let delta = get_frame_time();
+
         set_camera(&camera);
+        clear_background(BLACK);
 
-        clear_background(ORANGE);
-
-        draw_text("Hello, world!", 160.0, 60.0, 20.0, WHITE);
-
-        draw_rectangle(20.0, 50.0, 40.0, 40.0, RED);
-
-        draw_rectangle(0.0, 120.0, 40.0, 120.0, YELLOW);
-        draw_rectangle(40.0, 120.0, 40.0, 120.0, GREEN);
-        draw_rectangle(80.0, 120.0, 40.0, 120.0, BLUE);
-        draw_rectangle(120.0, 120.0, 40.0, 120.0, VIOLET);
-
-
-        for x in 0..16 {
-            for y in 0..12 {
-                draw_rectangle((160 + x * 10) as f32, (120 + y * 10) as f32, 10.0, 10.0, if (x + y) % 2 == 0 {BLACK} else {WHITE});
-            }
-        }
+        app.update(delta);
+        app.draw();
 
         set_default_camera();
-
-        clear_background(BLACK);
 
         let scale = f32::min(
             screen_width() / GAME_WIDTH as f32,
