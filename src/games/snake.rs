@@ -4,6 +4,7 @@ use macroquad::prelude::*;
 use macroquad::rand;
 
 use crate::app::Game;
+use crate::storage;
 use crate::utils::color;
 use crate::utils::draw_centered;
 
@@ -205,7 +206,12 @@ impl Snake {
 
             if eating {
                 self.score += 10;
-                self.best = self.best.max(self.score);
+
+                if self.score > self.best {
+                    self.best = self.score;
+                    storage::save_score("snake", self.best);
+                }
+
                 self.spawn_food();
             }
         }
@@ -240,7 +246,10 @@ impl Game for Snake {
     fn new() -> Self {
         rand::srand(macroquad::miniquad::date::now() as u64);
 
-        Self::default()
+        Self {
+            best: storage::load_score("snake"),
+            ..Self::default()
+        }
     }
 
     fn name() -> &'static str {

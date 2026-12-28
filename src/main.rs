@@ -2,8 +2,9 @@ use display_info::DisplayInfo;
 use macroquad::prelude::*;
 
 mod app;
-mod utils;
 mod games;
+mod storage;
+mod utils;
 
 const GAME_WIDTH: u32 = 320;
 const GAME_HEIGHT: u32 = 240;
