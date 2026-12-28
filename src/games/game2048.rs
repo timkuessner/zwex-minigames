@@ -1,4 +1,5 @@
 use macroquad::prelude::*;
+use macroquad::rand;
 
 use crate::app::Game;
 use crate::utils::draw_centered;
@@ -47,16 +48,38 @@ fn tile_style(value: u32) -> (Color, Color, u16) {
     }
 }
 
+impl Game2048 {
+    fn spawn_tile(&mut self) {
+        let mut free = Vec::new();
+
+        for row in 0..SIZE {
+            for col in 0..SIZE {
+                if self.grid[row][col] == 0 {
+                    free.push((row, col));
+                }
+            }
+        }
+
+        if free.is_empty() {
+            return;
+        }
+
+        let (row, col) = free[rand::gen_range(0, free.len())];
+        self.grid[row][col] = if rand::gen_range(0, 10) == 0 { 4 } else { 2 };
+    }
+}
+
 impl Game for Game2048 {
     fn new() -> Self {
-        Self {
-            grid: [
-                [131072, 65536, 32768, 16384],
-                [1024, 2048, 4096, 8192],
-                [512, 256, 128, 64],
-                [4, 8, 16, 32],
-            ],
-        }
+        rand::srand(macroquad::miniquad::date::now() as u64);
+
+        let mut game = Self {
+            grid: [[0; SIZE]; SIZE],
+        };
+
+        game.spawn_tile();
+        game.spawn_tile();
+        game
     }
 
     fn name() -> &'static str {
