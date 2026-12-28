@@ -17,20 +17,78 @@ const START_STEP: f32 = 0.15;
 const MIN_STEP: f32 = 0.05;
 const MAX_INPUTS: usize = 3;
 
-const BACKGROUND: Color = color!("#171923");
-const LIGHT_CELLS: Color = color!("#303747");
-const DARK_CELLS: Color = color!("#252c3a");
-const BORDER: Color = color!("#596579");
-const APPLE: Color = color!("#ff6b6b");
-const SNAKE: Color = color!("#75d6a5");
+struct Palette {
+    background: Color,
+    light_cells: Color,
+    dark_cells: Color,
+    border: Color,
+    apple: Color,
+    snake: Color,
+    text_header: Color,
+    text_score: Color,
+    text_best_score: Color,
+    panel: Color,
+    panel_border: Color,
+    text_panel: Color,
+}
 
-const TEXT_HEADER: Color = color!("#f4f1ea");
-const TEXT_SCORE: Color = color!("#f4f1ea");
-const TEXT_BEST_SCORE: Color = color!("#aab4c5");
+const PALETTE_A: Palette = Palette {
+    background: color!("#000000"),
+    light_cells: color!("#161616"),
+    dark_cells: color!("#0d0d0d"),
+    border: color!("#5a5a5a"),
+    apple: color!("#c94a4a"),
+    snake: color!("#e8e8e8"),
+    text_header: color!("#f2f2f2"),
+    text_score: color!("#f2f2f2"),
+    text_best_score: color!("#8a8a8a"),
+    panel: color!("#161616"),
+    panel_border: color!("#e8e8e8"),
+    text_panel: color!("#f2f2f2"),
+};
 
-const PANEL: Color = color!("#303747");
-const PANEL_BORDER: Color = color!("#75d6a5");
-const TEXT_PANEL: Color = color!("#f4f1ea");
+const PALETTE_B: Palette = Palette {
+    background: color!("#07130c"),
+    light_cells: color!("#173622"),
+    dark_cells: color!("#102a1a"),
+    border: color!("#4f7d58"),
+    apple: color!("#e5484d"),
+    snake: color!("#d9f2d0"),
+    text_header: color!("#eef8ea"),
+    text_score: color!("#eef8ea"),
+    text_best_score: color!("#8fb394"),
+    panel: color!("#173622"),
+    panel_border: color!("#d9f2d0"),
+    text_panel: color!("#eef8ea"),
+};
+
+const MAX_SCORE: u32 = ((COLS * ROWS) as u32 - 3) * 10;
+
+fn blend_palette(a: Palette, b: Palette, t: f32) -> Palette {
+    Palette {
+        background: blend_color(a.background, b.background, t),
+        light_cells: blend_color(a.light_cells, b.light_cells, t),
+        dark_cells: blend_color(a.dark_cells, b.dark_cells, t),
+        border: blend_color(a.border, b.border, t),
+        apple: blend_color(a.apple, b.apple, t),
+        snake: blend_color(a.snake, b.snake, t),
+        text_header: blend_color(a.text_header, b.text_header, t),
+        text_score: blend_color(a.text_score, b.text_score, t),
+        text_best_score: blend_color(a.text_best_score, b.text_best_score, t),
+        panel: blend_color(a.panel, b.panel, t),
+        panel_border: blend_color(a.panel_border, b.panel_border, t),
+        text_panel: blend_color(a.text_panel, b.text_panel, t),
+    }
+}
+
+fn blend_color(a: Color, b: Color, t: f32) -> Color {
+    Color {
+        r: a.r + (b.r - a.r) * t,
+        g: a.g + (b.g - a.g) * t,
+        b: a.b + (b.b - a.b) * t,
+        a: a.a + (b.a - a.a) * t,
+    }
+}
 
 type Vec2 = (i32, i32);
 
@@ -53,7 +111,7 @@ pub struct Snake {
 }
 
 impl Snake {
-    pub fn reset(&mut self) {
+    fn reset(&mut self) {
         let (x, y) = (COLS / 2, ROWS / 2);
 
         self.body = VecDeque::from([(x, y), (x - 1, y), (x - 2, y)]);
@@ -207,47 +265,62 @@ impl Game for Snake {
     }
 
     fn draw(&self) {
-        clear_background(BACKGROUND);
+        let blend = (self.best as f32 / MAX_SCORE as f32).clamp(0.0, 1.0);
+        let palette: Palette = blend_palette(PALETTE_A, PALETTE_B, blend);
 
-        draw_text("SNAKE", 8.0, 22.0, 16.0, TEXT_HEADER);
+        clear_background(palette.background);
+
+        draw_text("SNAKE", 8.0, 22.0, 16.0, palette.text_header);
         draw_text(
             &format!("SCORE {:04}", self.score),
             232.0,
             14.0,
             8.0,
-            TEXT_SCORE,
+            palette.text_score,
         );
         draw_text(
             &format!("BEST  {:04}", self.best),
             232.0,
             25.0,
             8.0,
-            TEXT_BEST_SCORE,
+            palette.text_best_score,
         );
 
         for x in 0..COLS {
             for y in 0..ROWS {
                 let (px, py) = cell_pos((x, y));
                 if (x + y) % 2 == 0 {
-                    draw_rectangle(px, py, CELL, CELL, DARK_CELLS);
+                    draw_rectangle(px, py, CELL, CELL, palette.dark_cells);
                 } else {
-                    draw_rectangle(px, py, CELL, CELL, LIGHT_CELLS);
+                    draw_rectangle(px, py, CELL, CELL, palette.light_cells);
                 }
             }
         }
 
         let (w, h) = (COLS as f32 * CELL, ROWS as f32 * CELL);
-        draw_rectangle(BOARD_X - 3.0, BOARD_Y - 3.0, w + 6.0, 2.0, BORDER);
-        draw_rectangle(BOARD_X - 3.0, BOARD_Y + h + 1.0, w + 6.0, 2.0, BORDER);
-        draw_rectangle(BOARD_X - 3.0, BOARD_Y - 3.0, 2.0, h + 6.0, BORDER);
-        draw_rectangle(BOARD_X + w + 1.0, BOARD_Y - 3.0, 2.0, h + 6.0, BORDER);
+        draw_rectangle(BOARD_X - 3.0, BOARD_Y - 3.0, w + 6.0, 2.0, palette.border);
+        draw_rectangle(
+            BOARD_X - 3.0,
+            BOARD_Y + h + 1.0,
+            w + 6.0,
+            2.0,
+            palette.border,
+        );
+        draw_rectangle(BOARD_X - 3.0, BOARD_Y - 3.0, 2.0, h + 6.0, palette.border);
+        draw_rectangle(
+            BOARD_X + w + 1.0,
+            BOARD_Y - 3.0,
+            2.0,
+            h + 6.0,
+            palette.border,
+        );
 
         let (fx, fy) = cell_pos(self.food);
-        draw_rectangle(fx + 1.0, fy + 1.0, CELL - 2.0, CELL - 2.0, APPLE);
+        draw_rectangle(fx + 1.0, fy + 1.0, CELL - 2.0, CELL - 2.0, palette.apple);
 
         for (_, &cell) in self.body.iter().enumerate() {
             let (px, py) = cell_pos(cell);
-            draw_rectangle(px + 1.0, py + 1.0, CELL - 2.0, CELL - 2.0, SNAKE);
+            draw_rectangle(px + 1.0, py + 1.0, CELL - 2.0, CELL - 2.0, palette.snake);
         }
 
         let (title, hint) = match self.state {
@@ -256,11 +329,11 @@ impl Game for Snake {
             State::Won => ("YOU WIN!", "ENTER  PLAY AGAIN"),
         };
 
-        draw_rectangle(70.0, 90.0, 180.0, 70.0, PANEL_BORDER);
-        draw_rectangle(73.0, 93.0, 174.0, 64.0, PANEL);
+        draw_rectangle(70.0, 90.0, 180.0, 70.0, palette.panel_border);
+        draw_rectangle(73.0, 93.0, 174.0, 64.0, palette.panel);
 
-        draw_centered(title, 118.0, 16, TEXT_PANEL);
-        draw_centered(hint, 136.0, 8, TEXT_PANEL);
-        draw_centered("ESC  MENU", 150.0, 8, TEXT_PANEL);
+        draw_centered(title, 118.0, 16, palette.text_panel);
+        draw_centered(hint, 136.0, 8, palette.text_panel);
+        draw_centered("ESC  MENU", 150.0, 8, palette.text_panel);
     }
 }
