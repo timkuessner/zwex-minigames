@@ -48,11 +48,23 @@ async fn main() {
     loop {
         set_camera(&camera);
 
-        clear_background(BLACK);
+        clear_background(ORANGE);
 
         draw_text("Hello, world!", 160.0, 60.0, 20.0, WHITE);
 
-        draw_rectangle(160.0, 120.0, 40.0, 40.0, RED);
+        draw_rectangle(20.0, 50.0, 40.0, 40.0, RED);
+
+        draw_rectangle(0.0, 120.0, 40.0, 120.0, YELLOW);
+        draw_rectangle(40.0, 120.0, 40.0, 120.0, GREEN);
+        draw_rectangle(80.0, 120.0, 40.0, 120.0, BLUE);
+        draw_rectangle(120.0, 120.0, 40.0, 120.0, VIOLET);
+
+
+        for x in 0..16 {
+            for y in 0..12 {
+                draw_rectangle((160 + x * 10) as f32, (120 + y * 10) as f32, 10.0, 10.0, if (x + y) % 2 == 0 {BLACK} else {WHITE});
+            }
+        }
 
         set_default_camera();
 
