@@ -15,6 +15,7 @@ const BOARD_Y: f32 = 32.0;
 
 const START_STEP: f32 = 0.15;
 const MIN_STEP: f32 = 0.05;
+const MAX_INPUTS: usize = 3;
 
 const BACKGROUND: Color = color!("#171923");
 const LIGHT_CELLS: Color = color!("#303747");
@@ -43,6 +44,7 @@ enum State {
 pub struct Snake {
     body: VecDeque<Vec2>,
     direction: Vec2,
+    inputs: VecDeque<Vec2>,
     food: Vec2,
     score: u32,
     best: u32,
@@ -56,6 +58,7 @@ impl Snake {
 
         self.body = VecDeque::from([(x, y), (x - 1, y), (x - 2, y)]);
         self.direction = (1, 0);
+        self.inputs.clear();
         self.score = 0;
         self.timer = 0.0;
         self.state = State::Playing;
@@ -92,17 +95,24 @@ impl Snake {
             (KeyCode::D, (1, 0)),
         ];
 
-        let pressed: Vec<_> = keys
-            .iter()
-            .filter(|(key, _)| is_key_pressed(*key))
-            .map(|(_, direction)| *direction)
-            .collect();
+        let mut pressed = Vec::new();
+
+        for (key, direction) in keys {
+            if is_key_pressed(key) && !pressed.contains(&direction) {
+                pressed.push(direction);
+            }
+        }
 
         if pressed.len() == 1 {
-            let direction = pressed[0];
+            let next = pressed[0];
 
-            if (-direction.0, -direction.1) != self.direction {
-                self.direction = direction;
+            let previous = self.inputs.back().copied().unwrap_or(self.direction);
+
+            if self.inputs.len() < MAX_INPUTS
+                && next != previous
+                && next != (-previous.0, -previous.1)
+            {
+                self.inputs.push_back(next);
             }
         }
 
@@ -110,6 +120,10 @@ impl Snake {
 
         if self.timer >= self.step_time() {
             self.timer -= self.step_time();
+
+            if let Some(direction) = self.inputs.pop_front() {
+                self.direction = direction;
+            }
 
             let (x, y) = self.body[0];
             let head = (x + self.direction.0, y + self.direction.1);
@@ -151,6 +165,7 @@ impl Default for Snake {
         let mut game = Self {
             body: VecDeque::from([(x, y), (x - 1, y), (x - 2, y)]),
             direction: (1, 0),
+            inputs: VecDeque::new(),
             food: (0, 0),
             score: 0,
             best: 0,
