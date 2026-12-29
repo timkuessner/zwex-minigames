@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "name": "minigames",
+  "version": "0.0.1",
+  "description": "Collection of the best minigames",
+  "license": "MIT",
+  "entrypoint": {
+    "runtime": "native",
+    "path": "minigames"
+  }
+}
