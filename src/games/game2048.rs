@@ -12,7 +12,6 @@ const GAP: f32 = 4.0;
 const BOARD_SIZE: f32 = SIZE as f32 * TILE + (SIZE as f32 + 1.0) * GAP;
 const BOARD_X: f32 = (320.0 - BOARD_SIZE + TILE + GAP) / 2.0;
 const BOARD_Y: f32 = 26.0;
-const WIN_SCORE: u32 = 262140;
 
 const BACKGROUND: Color = color!("#181820");
 const BOARD: Color = color!("#313244");
@@ -29,7 +28,6 @@ type Direction = fn(usize, usize) -> (usize, usize);
 #[derive(Clone, Copy, PartialEq)]
 enum State {
     Playing,
-    Won,
     Lost,
 }
 
@@ -165,9 +163,7 @@ impl Game2048 {
         }
         self.spawn_tile();
 
-        if self.score >= WIN_SCORE {
-            self.state = State::Won;
-        } else if !self.can_move() {
+        if !self.can_move() {
             self.state = State::Lost;
         }
     }
@@ -241,7 +237,7 @@ impl Game for Game2048 {
                     self.slide(direction);
                 }
             }
-            State::Won | State::Lost => {
+            State::Lost => {
                 if is_key_pressed(KeyCode::Enter) {
                     self.reset();
                     self.state = State::Playing;
@@ -297,7 +293,6 @@ impl Game for Game2048 {
         let (title, hint) = match self.state {
             State::Playing => return,
             State::Lost => ("GAME OVER", "ENTER  RETRY"),
-            State::Won => ("YOU WIN!", "ENTER  PLAY AGAIN"),
         };
 
         draw_centered(title, 118.0, 16, TEXT);
