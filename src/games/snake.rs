@@ -91,8 +91,6 @@ fn blend_color(a: Color, b: Color, t: f32) -> Color {
     }
 }
 
-type Vec2 = (i32, i32);
-
 #[derive(PartialEq)]
 enum State {
     Playing,
@@ -101,10 +99,10 @@ enum State {
 }
 
 pub struct Snake {
-    body: VecDeque<Vec2>,
-    direction: Vec2,
-    inputs: VecDeque<Vec2>,
-    food: Vec2,
+    body: VecDeque<IVec2>,
+    direction: IVec2,
+    inputs: VecDeque<IVec2>,
+    food: IVec2,
     score: u32,
     best: u32,
     timer: f32,
@@ -115,8 +113,8 @@ impl Snake {
     fn reset(&mut self) {
         let (x, y) = (COLS / 2, ROWS / 2);
 
-        self.body = VecDeque::from([(x, y), (x - 1, y), (x - 2, y)]);
-        self.direction = (1, 0);
+        self.body = VecDeque::from([IVec2::new(x, y), IVec2::new(x - 1, y), IVec2::new(x - 2, y)]);
+        self.direction = IVec2::new(1, 0);
         self.inputs.clear();
         self.score = 0;
         self.timer = 0.0;
@@ -126,8 +124,8 @@ impl Snake {
     }
 
     fn spawn_food(&mut self) {
-        let free: Vec<Vec2> = (0..COLS)
-            .flat_map(|x| (0..ROWS).map(move |y| (x, y)))
+        let free: Vec<IVec2> = (0..COLS)
+            .flat_map(|x| (0..ROWS).map(move |y| IVec2::new(x, y)))
             .filter(|cell| !self.body.contains(cell))
             .collect();
 
@@ -144,14 +142,14 @@ impl Snake {
 
     fn play(&mut self, delta: f32) {
         let keys = [
-            (KeyCode::Up, (0, -1)),
-            (KeyCode::W, (0, -1)),
-            (KeyCode::Down, (0, 1)),
-            (KeyCode::S, (0, 1)),
-            (KeyCode::Left, (-1, 0)),
-            (KeyCode::A, (-1, 0)),
-            (KeyCode::Right, (1, 0)),
-            (KeyCode::D, (1, 0)),
+            (KeyCode::Up, IVec2::new(0, -1)),
+            (KeyCode::W, IVec2::new(0, -1)),
+            (KeyCode::Down, IVec2::new(0, 1)),
+            (KeyCode::S, IVec2::new(0, 1)),
+            (KeyCode::Left, IVec2::new(-1, 0)),
+            (KeyCode::A, IVec2::new(-1, 0)),
+            (KeyCode::Right, IVec2::new(1, 0)),
+            (KeyCode::D, IVec2::new(1, 0)),
         ];
 
         let mut pressed = Vec::new();
@@ -167,10 +165,7 @@ impl Snake {
 
             let previous = self.inputs.back().copied().unwrap_or(self.direction);
 
-            if self.inputs.len() < MAX_INPUTS
-                && next != previous
-                && next != (-previous.0, -previous.1)
-            {
+            if self.inputs.len() < MAX_INPUTS && next != previous && next != -previous {
                 self.inputs.push_back(next);
             }
         }
@@ -184,18 +179,17 @@ impl Snake {
                 self.direction = direction;
             }
 
-            let (x, y) = self.body[0];
-            let head = (x + self.direction.0, y + self.direction.1);
+            let head = self.body[0] + self.direction;
             let eating = head == self.food;
 
             if !eating {
                 self.body.pop_back();
             }
 
-            if head.0 < 0
-                || head.0 >= COLS
-                || head.1 < 0
-                || head.1 >= ROWS
+            if head.x < 0
+                || head.x >= COLS
+                || head.y < 0
+                || head.y >= ROWS
                 || self.body.contains(&head)
             {
                 self.state = State::Lost;
@@ -218,8 +212,11 @@ impl Snake {
     }
 }
 
-fn cell_pos((x, y): Vec2) -> (f32, f32) {
-    (BOARD_X + x as f32 * CELL, BOARD_Y + y as f32 * CELL)
+fn cell_pos(cell: IVec2) -> Vec2 {
+    vec2(
+        BOARD_X + cell.x as f32 * CELL,
+        BOARD_Y + cell.y as f32 * CELL,
+    )
 }
 
 impl Default for Snake {
@@ -227,10 +224,10 @@ impl Default for Snake {
         let (x, y) = (COLS / 2, ROWS / 2);
 
         let mut game = Self {
-            body: VecDeque::from([(x, y), (x - 1, y), (x - 2, y)]),
-            direction: (1, 0),
+            body: VecDeque::from([IVec2::new(x, y), IVec2::new(x - 1, y), IVec2::new(x - 2, y)]),
+            direction: IVec2::new(1, 0),
             inputs: VecDeque::new(),
-            food: (0, 0),
+            food: IVec2::new(0, 0),
             score: 0,
             best: 0,
             timer: 0.0,
@@ -297,12 +294,15 @@ impl Game for Snake {
 
         for x in 0..COLS {
             for y in 0..ROWS {
-                let (px, py) = cell_pos((x, y));
-                if (x + y) % 2 == 0 {
-                    draw_rectangle(px, py, CELL, CELL, palette.dark_cells);
+                let pos = cell_pos(IVec2::new(x, y));
+
+                let cell_color = if (x + y) % 2 == 0 {
+                    palette.dark_cells
                 } else {
-                    draw_rectangle(px, py, CELL, CELL, palette.light_cells);
-                }
+                    palette.light_cells
+                };
+
+                draw_rectangle(pos.x, pos.y, CELL, CELL, cell_color);
             }
         }
 
@@ -324,12 +324,25 @@ impl Game for Snake {
             palette.border,
         );
 
-        let (fx, fy) = cell_pos(self.food);
-        draw_rectangle(fx + 1.0, fy + 1.0, CELL - 2.0, CELL - 2.0, palette.apple);
+        let pos = cell_pos(self.food);
+        draw_rectangle(
+            pos.x + 1.0,
+            pos.y + 1.0,
+            CELL - 2.0,
+            CELL - 2.0,
+            palette.apple,
+        );
 
-        for (_, &cell) in self.body.iter().enumerate() {
-            let (px, py) = cell_pos(cell);
-            draw_rectangle(px + 1.0, py + 1.0, CELL - 2.0, CELL - 2.0, palette.snake);
+        for &cell in &self.body {
+            let pos = cell_pos(cell);
+
+            draw_rectangle(
+                pos.x + 1.0,
+                pos.y + 1.0,
+                CELL - 2.0,
+                CELL - 2.0,
+                palette.snake,
+            );
         }
 
         let (title, hint) = match self.state {
