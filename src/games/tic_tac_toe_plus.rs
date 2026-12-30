@@ -13,6 +13,9 @@ const OUTER_BOARD: Color = color!("#000");
 const MAIN_BOARD: Color = color!("#f00");
 const CELL_BOARD: Color = color!("#00f");
 
+const X_COLOR: Color = color!("#0f0");
+const O_COLOR: Color = color!("#f0f");
+
 #[derive(Clone, Copy)]
 enum Cell {
     Empty,
@@ -34,6 +37,34 @@ pub struct TicTacToePlus {
     current_player: Cell,
     active_board: Option<usize>,
     state: State,
+}
+
+fn cell_pos(b: usize, c: usize) -> Vec2 {
+    vec2(
+        BOARD_X + ((b % 3) * 3 + c % 3) as f32 * CELL_SIZE,
+        BOARD_Y + ((b / 3) * 3 + c / 3) as f32 * CELL_SIZE,
+    )
+}
+
+fn draw_mark(cell: Cell, pos: Vec2, size: f32, pad: f32, thickness: f32) {
+    let (x, y, far) = (pos.x, pos.y, size - pad);
+
+    match cell {
+        Cell::X => {
+            draw_line(x + pad, y + pad, x + far, y + far, thickness, X_COLOR);
+            draw_line(x + far, y + pad, x + pad, y + far, thickness, X_COLOR);
+        }
+        Cell::O => {
+            draw_circle_lines(
+                x + size / 2.0,
+                y + size / 2.0,
+                size / 2.0 - pad,
+                thickness,
+                O_COLOR,
+            );
+        }
+        Cell::Empty => {}
+    }
 }
 
 impl TicTacToePlus {
@@ -65,12 +96,25 @@ impl TicTacToePlus {
             );
         }
     }
+
+    fn draw_marks(&self) {
+        for (b, board) in self.boards.iter().enumerate() {
+            for (c, &cell) in board.iter().enumerate() {
+                draw_mark(cell, cell_pos(b, c), CELL_SIZE, 5.0, 2.0);
+            }
+        }
+        draw_mark(Cell::O, cell_pos(2, 0), CELL_SIZE * 3.0, 8.0, 3.0);
+    }
 }
 
 impl Default for TicTacToePlus {
     fn default() -> Self {
+        let mut boards = [[Cell::Empty; 9]; 9];
+        boards[0][0] = Cell::O;
+        boards[4][4] = Cell::X;
+
         Self {
-            boards: [[Cell::Empty; 9]; 9],
+            boards,
             board_states: [State::Playing; 9],
             current_player: Cell::X,
             active_board: None,
@@ -95,5 +139,6 @@ impl Game for TicTacToePlus {
     fn draw(&self) {
         clear_background(BACKGROUND);
         self.draw_board();
+        self.draw_marks();
     }
 }
