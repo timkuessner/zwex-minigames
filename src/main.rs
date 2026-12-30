@@ -6,10 +6,10 @@ mod games;
 mod storage;
 mod utils;
 
-const GAME_WIDTH: u32 = 320;
-const GAME_HEIGHT: u32 = 240;
+pub const GAME_WIDTH: f32 = 320.0;
+pub const GAME_HEIGHT: f32 = 240.0;
 
-const GAME_ASPECT: f32 = 4.0 / 3.0;
+const GAME_ASPECT: f32 = GAME_WIDTH / GAME_HEIGHT;
 const SCREEN_USAGE: f32 = 0.8;
 
 fn window_conf() -> Conf {
@@ -32,13 +32,13 @@ fn window_conf() -> Conf {
 
 #[macroquad::main(window_conf)]
 async fn main() {
-    let target = render_target(GAME_WIDTH, GAME_HEIGHT);
+    let target = render_target(GAME_WIDTH as u32, GAME_HEIGHT as u32);
 
     target.texture.set_filter(FilterMode::Nearest);
 
     let camera = Camera2D {
         render_target: Some(target.clone()),
-        ..Camera2D::from_display_rect(Rect::new(0.0, 0.0, GAME_WIDTH as f32, GAME_HEIGHT as f32))
+        ..Camera2D::from_display_rect(Rect::new(0.0, 0.0, GAME_WIDTH, GAME_HEIGHT))
     };
 
     let material = load_material(
@@ -70,12 +70,12 @@ async fn main() {
         set_default_camera();
 
         let scale = f32::min(
-            screen_width() / GAME_WIDTH as f32,
-            screen_height() / GAME_HEIGHT as f32,
+            screen_width() / GAME_WIDTH,
+            screen_height() / GAME_HEIGHT,
         );
 
-        let width = GAME_WIDTH as f32 * scale;
-        let height = GAME_HEIGHT as f32 * scale;
+        let width = GAME_WIDTH * scale;
+        let height = GAME_HEIGHT * scale;
 
         let x = (screen_width() - width) / 2.0;
         let y = (screen_height() - height) / 2.0;

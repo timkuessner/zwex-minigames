@@ -51,7 +51,7 @@ const fn hex_digit(c: u8) -> u8 {
 }
 
 pub fn draw_centered(text: &str, y: f32, size: u16, color: Color) {
-    draw_centered_at(text, (GAME_WIDTH / 2) as f32, y, size, color);
+    draw_centered_at(text, GAME_WIDTH / 2.0, y, size, color);
 }
 
 pub fn draw_centered_at(text: &str, x: f32, y: f32, size: u16, color: Color) {
