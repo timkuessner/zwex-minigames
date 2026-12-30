@@ -1,6 +1,10 @@
 use macroquad::prelude::*;
 
-use crate::{GAME_HEIGHT, GAME_WIDTH, app::Game, utils::color};
+use crate::{
+    GAME_HEIGHT, GAME_WIDTH,
+    app::Game,
+    utils::{color, draw_centered},
+};
 
 const BACKGROUND: Color = color!("#f0f0f0");
 
@@ -219,6 +223,12 @@ impl Game for TicTacToePlus {
             return true;
         }
 
+        if (is_key_pressed(KeyCode::R) && self.state == State::Playing)
+            || (is_key_pressed(KeyCode::Enter) && self.state != State::Playing)
+        {
+            *self = Self::default();
+        }
+
         self.mouse = virtual_mouse();
 
         if is_mouse_button_pressed(MouseButton::Left) {
@@ -237,5 +247,20 @@ impl Game for TicTacToePlus {
         self.draw_marks();
 
         draw_circle(self.mouse.x, self.mouse.y, 2.0, MOUSE);
+
+        let (title, hint) = match self.state {
+            State::Playing => return,
+            State::Won(Cell::X) => ("X WINS!", "ENTER  PLAY AGAIN"),
+            State::Won(Cell::O) => ("O WINS!", "ENTER  PLAY AGAIN"),
+            State::Won(Cell::Empty) => unreachable!("an empty cell cannot win"),
+            State::Draw => ("DRAW", "ENTER  RETRY"),
+        };
+
+        draw_rectangle(70.0, 90.0, 180.0, 70.0, OUTER_BOARD);
+        draw_rectangle(73.0, 93.0, 174.0, 64.0, BACKGROUND);
+
+        draw_centered(title, 118.0, 16, OUTER_BOARD);
+        draw_centered(hint, 136.0, 8, OUTER_BOARD);
+        draw_centered("ESC  MENU", 150.0, 8, OUTER_BOARD);
     }
 }
