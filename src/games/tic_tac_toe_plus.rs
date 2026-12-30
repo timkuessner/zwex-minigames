@@ -18,14 +18,14 @@ const O_COLOR: Color = color!("#f0f");
 
 const MOUSE: Color = color!("#ff0");
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 enum Cell {
     Empty,
     X,
     O,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, PartialEq)]
 
 enum State {
     Playing,
@@ -72,7 +72,8 @@ fn draw_mark(cell: Cell, pos: Vec2, size: f32, pad: f32, thickness: f32) {
 
 fn virtual_mouse() -> Vec2 {
     let scale = (screen_width() / GAME_WIDTH).min(screen_height() / GAME_HEIGHT);
-    let offset = (vec2(screen_width(), screen_height()) - vec2(GAME_WIDTH, GAME_HEIGHT) * scale) / 2.0;
+    let offset =
+        (vec2(screen_width(), screen_height()) - vec2(GAME_WIDTH, GAME_HEIGHT) * scale) / 2.0;
     (Vec2::from(mouse_position()) - offset) / scale
 }
 
@@ -114,6 +115,31 @@ impl TicTacToePlus {
         }
         draw_mark(Cell::O, cell_pos(2, 0), CELL_SIZE * 3.0, 8.0, 3.0);
     }
+
+    fn can_play_board(&self, b: usize) -> bool {
+        self.state == State::Playing
+            && self.board_states[b] == State::Playing
+            && self.active_board.map_or(true, |active| active == b)
+    }
+
+    fn hovered(&self) -> Option<(usize, usize)> {
+        let local = (self.mouse - vec2(BOARD_X, BOARD_Y)) / CELL_SIZE;
+        if local.x < 0.0 || local.y < 0.0 || local.x >= 9.0 || local.y >= 9.0 {
+            return None;
+        }
+
+        let (col, row) = (local.x as usize, local.y as usize);
+        let b = (row / 3) * 3 + col / 3;
+        let c = (row % 3) * 3 + col % 3;
+
+        (self.can_play_board(b) && self.boards[b][c] == Cell::Empty).then_some((b, c))
+    }
+
+    fn play(&mut self, b: usize, c: usize) {
+        let player = self.current_player;
+        self.boards[b][c] = player;
+        self.current_player = if player == Cell::X { Cell::O } else { Cell::X };
+    }
 }
 
 impl Default for TicTacToePlus {
@@ -148,6 +174,12 @@ impl Game for TicTacToePlus {
         }
 
         self.mouse = virtual_mouse();
+
+        if is_mouse_button_pressed(MouseButton::Left) {
+            if let Some((b, c)) = self.hovered() {
+                self.play(b, c);
+            }
+        }
 
         false
     }
