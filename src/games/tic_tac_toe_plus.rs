@@ -16,6 +16,8 @@ const CELL_BOARD: Color = color!("#00f");
 const X_COLOR: Color = color!("#0f0");
 const O_COLOR: Color = color!("#f0f");
 
+const MOUSE: Color = color!("#ff0");
+
 #[derive(Clone, Copy)]
 enum Cell {
     Empty,
@@ -37,6 +39,7 @@ pub struct TicTacToePlus {
     current_player: Cell,
     active_board: Option<usize>,
     state: State,
+    mouse: Vec2,
 }
 
 fn cell_pos(b: usize, c: usize) -> Vec2 {
@@ -65,6 +68,12 @@ fn draw_mark(cell: Cell, pos: Vec2, size: f32, pad: f32, thickness: f32) {
         }
         Cell::Empty => {}
     }
+}
+
+fn virtual_mouse() -> Vec2 {
+    let scale = (screen_width() / GAME_WIDTH).min(screen_height() / GAME_HEIGHT);
+    let offset = (vec2(screen_width(), screen_height()) - vec2(GAME_WIDTH, GAME_HEIGHT) * scale) / 2.0;
+    (Vec2::from(mouse_position()) - offset) / scale
 }
 
 impl TicTacToePlus {
@@ -119,6 +128,7 @@ impl Default for TicTacToePlus {
             current_player: Cell::X,
             active_board: None,
             state: State::Playing,
+            mouse: Vec2::new(GAME_HEIGHT / 2.0, GAME_WIDTH / 2.0),
         }
     }
 }
@@ -133,12 +143,20 @@ impl Game for TicTacToePlus {
     }
 
     fn update(&mut self, _delta: f32) -> bool {
-        is_key_pressed(KeyCode::Escape)
+        if is_key_pressed(KeyCode::Escape) {
+            return true;
+        }
+
+        self.mouse = virtual_mouse();
+
+        false
     }
 
     fn draw(&self) {
         clear_background(BACKGROUND);
         self.draw_board();
         self.draw_marks();
+
+        draw_circle(self.mouse.x, self.mouse.y, 2.0, MOUSE);
     }
 }
