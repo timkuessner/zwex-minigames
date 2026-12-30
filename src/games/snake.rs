@@ -15,7 +15,7 @@ const BOARD_X: f32 = 8.0;
 const BOARD_Y: f32 = 32.0;
 
 const START_STEP: f32 = 0.15;
-const MIN_STEP: f32 = 0.05;
+const MIN_STEP: f32 = 0.1;
 const MAX_INPUTS: usize = 3;
 
 struct Palette {
@@ -139,7 +139,7 @@ impl Snake {
     }
 
     fn step_time(&self) -> f32 {
-        (START_STEP - self.score as f32 * 0.0001).max(MIN_STEP)
+        (START_STEP - self.score as f32 * 0.00001).max(MIN_STEP)
     }
 
     fn play(&mut self, delta: f32) {
