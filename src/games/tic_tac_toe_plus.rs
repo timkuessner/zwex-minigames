@@ -12,6 +12,7 @@ const BOARD_Y: f32 = (GAME_HEIGHT - BOARD_SIZE) / 2.0;
 const OUTER_BOARD: Color = color!("#000");
 const MAIN_BOARD: Color = color!("#f00");
 const CELL_BOARD: Color = color!("#00f");
+const HIGHLIGH_BOARD: Color = color!("#0ff");
 
 const X_COLOR: Color = color!("#0f0");
 const O_COLOR: Color = color!("#f0f");
@@ -77,6 +78,24 @@ fn virtual_mouse() -> Vec2 {
     (Vec2::from(mouse_position()) - offset) / scale
 }
 
+const LINES: [[usize; 3]; 8] = [
+    [0, 1, 2],
+    [3, 4, 5],
+    [6, 7, 8],
+    [0, 3, 6],
+    [1, 4, 7],
+    [2, 5, 8],
+    [0, 4, 8],
+    [2, 4, 6],
+];
+
+fn winner(cells: &[Cell; 9]) -> Option<Cell> {
+    LINES
+        .iter()
+        .find(|&&[a, b, c]| cells[a] != Cell::Empty && cells[a] == cells[b] && cells[b] == cells[c])
+        .map(|line| cells[line[0]])
+}
+
 impl TicTacToePlus {
     fn draw_board(&self) {
         for i in [1, 2, 4, 5, 7, 8, 3, 6, 0, 9] {
@@ -112,8 +131,10 @@ impl TicTacToePlus {
             for (c, &cell) in board.iter().enumerate() {
                 draw_mark(cell, cell_pos(b, c), CELL_SIZE, 5.0, 2.0);
             }
+            if let State::Won(player) = self.board_states[b] {
+                draw_mark(player, cell_pos(b, 0), CELL_SIZE * 3.0, 8.0, 3.0);
+            }
         }
-        draw_mark(Cell::O, cell_pos(2, 0), CELL_SIZE * 3.0, 8.0, 3.0);
     }
 
     fn can_play_board(&self, b: usize) -> bool {
@@ -135,21 +156,46 @@ impl TicTacToePlus {
         (self.can_play_board(b) && self.boards[b][c] == Cell::Empty).then_some((b, c))
     }
 
+    fn draw_highlight(&self) {
+        for b in 0..9 {
+            if self.can_play_board(b) {
+                let pos = cell_pos(b, 0);
+                let size = BOARD_SIZE / 3.0;
+                draw_rectangle(pos.x, pos.y, size, size, HIGHLIGH_BOARD);
+            }
+        }
+    }
+
     fn play(&mut self, b: usize, c: usize) {
         let player = self.current_player;
         self.boards[b][c] = player;
         self.current_player = if player == Cell::X { Cell::O } else { Cell::X };
+
+        if winner(&self.boards[b]).is_some() {
+            self.board_states[b] = State::Won(player);
+        } else if self.boards[b].iter().all(|&cell| cell != Cell::Empty) {
+            self.board_states[b] = State::Draw;
+        }
+
+        let big = self.board_states.map(|s| match s {
+            State::Won(p) => p,
+            _ => Cell::Empty,
+        });
+
+        if winner(&big).is_some() {
+            self.state = State::Won(player);
+        } else if self.board_states.iter().all(|s| *s != State::Playing) {
+            self.state = State::Draw;
+        }
+
+        self.active_board = (self.board_states[c] == State::Playing).then_some(c);
     }
 }
 
 impl Default for TicTacToePlus {
     fn default() -> Self {
-        let mut boards = [[Cell::Empty; 9]; 9];
-        boards[0][0] = Cell::O;
-        boards[4][4] = Cell::X;
-
         Self {
-            boards,
+            boards: [[Cell::Empty; 9]; 9],
             board_states: [State::Playing; 9],
             current_player: Cell::X,
             active_board: None,
@@ -186,6 +232,7 @@ impl Game for TicTacToePlus {
 
     fn draw(&self) {
         clear_background(BACKGROUND);
+        self.draw_highlight();
         self.draw_board();
         self.draw_marks();
 
