@@ -42,7 +42,7 @@ pub fn save(name: &str, data: &[u8]) -> io::Result<()> {
 
     let encrypted = cipher()
         .encrypt(&nonce, payload)
-        .map_err(|_| io::Error::new(io::ErrorKind::Other, "encryption failed"))?;
+        .map_err(|_| io::Error::other("encryption failed"))?;
 
     let dir = games_dir();
     match fs::create_dir(&dir) {

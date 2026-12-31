@@ -69,10 +69,7 @@ async fn main() {
 
         set_default_camera();
 
-        let scale = f32::min(
-            screen_width() / GAME_WIDTH,
-            screen_height() / GAME_HEIGHT,
-        );
+        let scale = f32::min(screen_width() / GAME_WIDTH, screen_height() / GAME_HEIGHT);
 
         let width = GAME_WIDTH * scale;
         let height = GAME_HEIGHT * scale;

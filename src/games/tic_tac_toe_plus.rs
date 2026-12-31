@@ -6,22 +6,19 @@ use crate::{
     utils::{color, draw_centered},
 };
 
-const BACKGROUND: Color = color!("#f0f0f0");
-
 const BOARD_SIZE: f32 = 200.0;
 const CELL_SIZE: f32 = BOARD_SIZE / 9.0;
 const BOARD_X: f32 = (GAME_WIDTH - BOARD_SIZE) / 2.0;
 const BOARD_Y: f32 = (GAME_HEIGHT - BOARD_SIZE) / 2.0;
 
-const OUTER_BOARD: Color = color!("#000");
-const MAIN_BOARD: Color = color!("#f00");
-const CELL_BOARD: Color = color!("#00f");
-const HIGHLIGH_BOARD: Color = color!("#0ff");
-
-const X_COLOR: Color = color!("#0f0");
-const O_COLOR: Color = color!("#f0f");
-
-const MOUSE: Color = color!("#ff0");
+const BACKGROUND: Color = color!("#2f4f3e");
+const OUTER_BOARD: Color = color!("#f5f5ef");
+const MAIN_BOARD: Color = color!("#d9ddd2");
+const CELL_BOARD: Color = color!("#6f8a7c");
+const HIGHLIGH_BOARD: Color = color!("#3d634f");
+const X_COLOR: Color = color!("#ffe08a");
+const O_COLOR: Color = color!("#a8d8ff");
+const MOUSE: Color = color!("#ffffff");
 
 #[derive(Clone, Copy, PartialEq)]
 enum Cell {
@@ -162,7 +159,7 @@ impl TicTacToePlus {
     fn can_play_board(&self, b: usize) -> bool {
         self.state == State::Playing
             && self.board_states[b] == State::Playing
-            && self.active_board.map_or(true, |active| active == b)
+            && self.active_board.is_none_or(|active| active == b)
     }
 
     fn hovered(&self) -> Option<(usize, usize)> {
@@ -249,10 +246,10 @@ impl Game for TicTacToePlus {
 
         self.mouse = virtual_mouse();
 
-        if is_mouse_button_pressed(MouseButton::Left) {
-            if let Some((b, c)) = self.hovered() {
-                self.play(b, c);
-            }
+        if is_mouse_button_pressed(MouseButton::Left)
+            && let Some((b, c)) = self.hovered()
+        {
+            self.play(b, c);
         }
 
         false

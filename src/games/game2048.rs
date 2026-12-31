@@ -140,17 +140,17 @@ impl Game2048 {
         for line in 0..SIZE {
             let mut values = [0; SIZE];
 
-            for i in 0..SIZE {
+            for (i, value) in values.iter_mut().enumerate().take(SIZE) {
                 let (row, col) = cell(line, i);
-                values[i] = self.grid[row][col];
+                *value = self.grid[row][col];
             }
 
             let (values, gained) = slide_row(values);
             points += gained;
 
-            for i in 0..SIZE {
+            for (i, &value) in values.iter().enumerate().take(SIZE) {
                 let (row, col) = cell(line, i);
-                self.grid[row][col] = values[i];
+                self.grid[row][col] = value;
             }
         }
 

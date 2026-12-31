@@ -278,14 +278,14 @@ impl Game for Snake {
 
         draw_text("SNAKE", 8.0, 22.0, 16.0, palette.text_header);
         draw_text(
-            &format!("SCORE {:04}", self.score),
+            format!("SCORE {:04}", self.score),
             232.0,
             14.0,
             8.0,
             palette.text_score,
         );
         draw_text(
-            &format!("BEST  {:04}", self.best),
+            format!("BEST  {:04}", self.best),
             232.0,
             25.0,
             8.0,
