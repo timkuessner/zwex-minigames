@@ -11,39 +11,39 @@
   "artifacts": {
     "linux-x86_64": {
       "file": "minigames-linux-x86_64",
-      "url": "https://github.com/timkuessner/zwex-minigames/releases/download/v0.0.1/minigames-linux-x86_64",
+      "url": "https://github.com/timkuessner/zwex-minigames/releases/download/v0.0.2/minigames-linux-x86_64",
       "format": "binary",
-      "sha256": "06b21dd8ff8346ee046fc1734ed33ee6a0464f29b981a1f7f81014c854bc55b5"
+      "sha256": "6daf56d42f3615733d4d15a4412435dfa908dc5a020030fe4cb32fe0735d86a1"
     },
     "linux-aarch64": {
       "file": "minigames-linux-aarch64",
-      "url": "https://github.com/timkuessner/zwex-minigames/releases/download/v0.0.1/minigames-linux-aarch64",
+      "url": "https://github.com/timkuessner/zwex-minigames/releases/download/v0.0.2/minigames-linux-aarch64",
       "format": "binary",
-      "sha256": "d1f09ad3868503dd117667f730b0438fb611834897b8b1f201f6488de0311fda"
+      "sha256": "0f783c2dab5c5a77f5e63b99d7d022b594dabb5cf4766b62b4bdbe2e436e05a3"
     },
     "macos-x86_64": {
       "file": "minigames-macos-x86_64",
-      "url": "https://github.com/timkuessner/zwex-minigames/releases/download/v0.0.1/minigames-macos-x86_64",
+      "url": "https://github.com/timkuessner/zwex-minigames/releases/download/v0.0.2/minigames-macos-x86_64",
       "format": "binary",
-      "sha256": "d7e0746e9446d7471c4073ade75941e95860311244922622ada28ce29325f91b"
+      "sha256": "78b917cbb114e97dc600e463179b7f1d248b1a1e974e4c583affab9f11a5fd8b"
     },
     "macos-aarch64": {
       "file": "minigames-macos-aarch64",
-      "url": "https://github.com/timkuessner/zwex-minigames/releases/download/v0.0.1/minigames-macos-aarch64",
+      "url": "https://github.com/timkuessner/zwex-minigames/releases/download/v0.0.2/minigames-macos-aarch64",
       "format": "binary",
-      "sha256": "9713fa2fe77f545c73be4189a2e153c36708f6ad6cddb79b2a1233f8f54fc18a"
+      "sha256": "51d1cbfb868cf9c592c9e4b94c1e46f4ae306da3541f6f5d769db463f07f4063"
     },
     "windows-x86_64": {
       "file": "minigames-windows-x86_64.exe",
-      "url": "https://github.com/timkuessner/zwex-minigames/releases/download/v0.0.1/minigames-windows-x86_64.exe",
+      "url": "https://github.com/timkuessner/zwex-minigames/releases/download/v0.0.2/minigames-windows-x86_64.exe",
       "format": "binary",
-      "sha256": "e03a0c23e8d32c3684f36205b3c1f804a971d6786f5272842e6a7991d5c85bf7"
+      "sha256": "a5ce2c4417fe2cf88589ff2f3f03de3e9ce5d960dace7c7c36c5a9014efa821d"
     },
     "windows-aarch64": {
       "file": "minigames-windows-aarch64.exe",
-      "url": "https://github.com/timkuessner/zwex-minigames/releases/download/v0.0.1/minigames-windows-aarch64.exe",
+      "url": "https://github.com/timkuessner/zwex-minigames/releases/download/v0.0.2/minigames-windows-aarch64.exe",
       "format": "binary",
-      "sha256": "9f5593e70076d91563a1e47050bff23ac2ba23e1de6bea96ad3c97e49c23fd9b"
+      "sha256": "39134483f3120a909ba552d01b5ebb28330671a0aa72f090b118469667817d13"
     }
   }
 }
