@@ -54,21 +54,29 @@ fn cell_pos(b: usize, c: usize) -> Vec2 {
     )
 }
 
-fn draw_mark(cell: Cell, pos: Vec2, size: f32, pad: f32, thickness: f32) {
+fn draw_mark(cell: Cell, pos: Vec2, size: f32, pad: f32, thickness: f32, alpha: f32) {
     let (x, y, far) = (pos.x, pos.y, size - pad);
 
     match cell {
         Cell::X => {
-            draw_line(x + pad, y + pad, x + far, y + far, thickness, X_COLOR);
-            draw_line(x + far, y + pad, x + pad, y + far, thickness, X_COLOR);
+            let color = Color {
+                a: alpha,
+                ..X_COLOR
+            };
+            draw_line(x + pad, y + pad, x + far, y + far, thickness, color);
+            draw_line(x + far, y + pad, x + pad, y + far, thickness, color);
         }
         Cell::O => {
+            let color = Color {
+                a: alpha,
+                ..O_COLOR
+            };
             draw_circle_lines(
                 x + size / 2.0,
                 y + size / 2.0,
                 size / 2.0 - pad,
                 thickness,
-                O_COLOR,
+                color,
             );
         }
         Cell::Empty => {}
@@ -133,11 +141,21 @@ impl TicTacToePlus {
     fn draw_marks(&self) {
         for (b, board) in self.boards.iter().enumerate() {
             for (c, &cell) in board.iter().enumerate() {
-                draw_mark(cell, cell_pos(b, c), CELL_SIZE, 5.0, 2.0);
+                draw_mark(cell, cell_pos(b, c), CELL_SIZE, 5.0, 2.0, 1.0);
             }
             if let State::Won(player) = self.board_states[b] {
-                draw_mark(player, cell_pos(b, 0), CELL_SIZE * 3.0, 8.0, 3.0);
+                draw_mark(player, cell_pos(b, 0), CELL_SIZE * 3.0, 8.0, 3.0, 1.0);
             }
+        }
+        if let Some((b, c)) = self.hovered() {
+            draw_mark(
+                self.current_player,
+                cell_pos(b, c),
+                CELL_SIZE,
+                5.0,
+                2.0,
+                0.4,
+            );
         }
     }
 
